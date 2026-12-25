@@ -1,0 +1,32 @@
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing);
+    margin-top: 30px;
+}
+
+.statCard {
+    background: var(--card-bg);
+    padding: 30px;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.statCard h2 {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.statCard p {
+    font-size: 40px;
+    font-weight: bold;
+    color: var(--primary);
+    margin-top: 15px;
+}
+
+@media (max-width: 600px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
