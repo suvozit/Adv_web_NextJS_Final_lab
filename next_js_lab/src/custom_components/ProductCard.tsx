@@ -1,12 +1,16 @@
-import type { Product } from "../types/product";
 import Link from "next/link";
+import type { Product } from "@/types/product";
 import styles from "./ProductCard.module.css";
 
-interface productProps {
-    product: Product
-}
+type ProductCardProps = {
+    product: Product,
+    onToggle?: (id: number) => Promise<void>,
+    onDelete?: (id: number) => void
+};
 
-export default function ProductCard({ product }: productProps) {
+export default function ProductCard({
+    product, onToggle, onDelete
+}: ProductCardProps) {
 
     return (
         <div className={styles.card}>
@@ -20,23 +24,54 @@ export default function ProductCard({ product }: productProps) {
             <p>Stock: {product.stock}</p>
 
             <p>
-                Description: {product.description === null
-                    ? "No description"
-                    : product.description}
+                Description: {product.description || "No description"}
             </p>
 
-            <p className={product.isActive
-                ? styles.active
-                : styles.inactive}>
+            <p className={
+                product.isActive ? styles.active : styles.inactive
+            }>
                 {product.isActive ? "Active" : "Inactive"}
             </p>
 
-            <Link
-                className={styles.details}
-                href={`/products/${product.id}`}
-            >
-                View Details
-            </Link>
+            <div style={{
+                display: "flex",
+                gap: "10px",
+                flexWrap: "wrap"
+            }}>
+
+                <Link
+                    href={"/products/" + product.id}
+                    className={styles.details}
+                >
+                    View Details
+                </Link>
+
+                {onToggle && (
+                    <button
+                        type="button"
+                        className={styles.details}
+                        onClick={() => onToggle(product.id)}
+                    >
+                        Toggle Active
+                    </button>
+                )}
+
+                {onDelete && (
+                    <button
+                        type="button"
+                        className={styles.details}
+                        onClick={() => onDelete(product.id)}
+                        style={{
+                            backgroundColor: "#dc2626",
+                            color: "white",
+                            cursor: "pointer"
+                        }}
+                    >
+                        Delete
+                    </button>
+                )}
+
+            </div>
 
         </div>
     );
