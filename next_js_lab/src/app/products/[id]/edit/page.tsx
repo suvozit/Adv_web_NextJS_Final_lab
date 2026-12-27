@@ -7,7 +7,6 @@ import Link from "next/link";
 import ProductForm from "@/custom_components/ProductForm";
 import type { ProductFormValues } from "@/custom_components/ProductForm";
 import type { Product } from "@/types/product";
-import styles from "@/custom_components/ProductCard.module.css";
 
 export default function EditProduct() {
 
@@ -20,7 +19,7 @@ export default function EditProduct() {
     const [error, setError] = useState<string>("");
     const [updateError, setUpdateError] = useState<string>("");
 
-    // Get Existing Product
+    // GET: Single Product
 
     useEffect(() => {
 
@@ -39,13 +38,19 @@ export default function EditProduct() {
 
             } catch (error) {
 
-                if (axios.isAxiosError(error)) {
+                if (
+                    axios.isAxiosError(error) &&
+                    error.response?.status === 404
+                ) {
+
                     setError(
-                        error.response?.data?.message ||
-                        "Failed to load product"
+                        error.response.data.message ||
+                        "Product not found"
                     );
+
                 }
                 else {
+
                     setError("Failed to load product");
                 }
 
@@ -59,19 +64,26 @@ export default function EditProduct() {
 
     }, [id]);
 
-    // PUT: Full Update
+    // PUT: Update Full Product
 
     async function updateProduct(values: ProductFormValues) {
 
         setUpdateError("");
 
         const data = {
+
             name: values.name.trim(),
+
             description: values.description.trim() || null,
+
             price: Number(values.price),
+
             stock: Number(values.stock),
+
             category: values.category.trim(),
+
             isActive: values.isActive
+
         };
 
         try {
@@ -89,63 +101,99 @@ export default function EditProduct() {
 
                 const message = error.response?.data?.message;
 
-                if (Array.isArray(message)) {
-                    setUpdateError(message.join("\n"));
-                }
-                else {
-                    setUpdateError(message || "Update failed");
-                }
+                setUpdateError(
+                    Array.isArray(message)
+                        ? message.join("\n")
+                        : message || "Failed to update product"
+                );
 
             }
             else {
-                setUpdateError("Update failed");
+
+                setUpdateError("Failed to update product");
             }
         }
     }
 
+    const errorClass = `
+        mb-4 p-4 rounded-lg
+        border border-red-200
+        bg-red-50 text-red-700
+        dark:bg-red-950 dark:text-red-300
+        dark:border-red-800
+        whitespace-pre-line
+    `;
+
+    const backLinkClass = `
+        inline-block px-4 py-3
+        rounded-lg font-semibold
+        bg-slate-200 text-slate-800
+        hover:bg-slate-300
+        dark:bg-slate-700 dark:text-slate-100
+        dark:hover:bg-slate-600
+        transition-colors
+    `;
+
     if (loading) {
+
         return <p>Loading product...</p>;
     }
 
     if (error || product === null) {
-        return (
-            <div>
 
-                <p style={{ color: "red" }}>
+        return (
+
+            <div className="max-w-2xl mx-auto">
+
+                <p className={errorClass}>
                     {error || "Product not found"}
                 </p>
 
-                <Link href="/products" className={styles.details}>
-                    Back to Products
+                <Link
+                    href="/products"
+                    className={backLinkClass}
+                >
+                    ← Back to Products
                 </Link>
 
             </div>
+
         );
     }
 
-    // Existing Product Values
-
     const initialValues: ProductFormValues = {
+
         name: product.name,
+
         description: product.description || "",
+
         price: String(product.price),
+
         stock: String(product.stock),
+
         category: product.category,
+
         isActive: product.isActive
+
     };
 
     return (
-        <div>
 
-            <h1>Edit Product</h1>
+        <div className="max-w-2xl mx-auto">
+
+            <h1 className="
+                text-3xl font-bold mb-6
+                text-brand dark:text-indigo-300
+            ">
+                Edit Product
+            </h1>
 
             {updateError && (
-                <p style={{
-                    color: "red",
-                    whiteSpace: "pre-line"
-                }}>
+
+                <p className={errorClass}>
                     {updateError}
                 </p>
+
             )}
 
             <ProductForm
@@ -153,13 +201,18 @@ export default function EditProduct() {
                 onSubmit={updateProduct}
             />
 
-            <Link
-                href={"/products/" + id}
-                className={styles.details}
-            >
-                Back to Product Details
-            </Link>
+            <div className="mt-5">
+
+                <Link
+                    href={"/products/" + id}
+                    className={backLinkClass}
+                >
+                    ← Back to Product Details
+                </Link>
+
+            </div>
 
         </div>
+
     );
 }

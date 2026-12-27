@@ -4,9 +4,9 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import axios from "axios";
 import Link from "next/link";
+import Button from "@/custom_components/Button";
 import PriceStockForm from "@/custom_components/PriceStockForm";
 import type { Product } from "@/types/product";
-import styles from "@/custom_components/ProductCard.module.css";
 
 export default function ProductDetails() {
 
@@ -14,16 +14,74 @@ export default function ProductDetails() {
 
     const [product, setProduct] = useState<Product | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
+    const [loadedId, setLoadedId] = useState<string>("");
     const [error, setError] = useState<string>("");
     const [updateError, setUpdateError] = useState<string>("");
     const [toggleError, setToggleError] = useState<string>("");
 
-    // Get Single Product
+    // GET: Initial Product Loading
+
+    useEffect(() => {
+
+        let ignore = false;
+
+        async function loadProduct() {
+
+            try {
+
+                const response = await axios.get(
+                    "http://localhost:4000/products/" + id
+                );
+
+                if (!ignore) {
+
+                    setProduct(response.data.data);
+                    setError("");
+                }
+
+            } catch (error) {
+
+                if (!ignore) {
+
+                    setProduct(null);
+
+                    if (
+                        axios.isAxiosError(error) &&
+                        error.response?.status === 404
+                    ) {
+
+                        setError(
+                            error.response.data.message ||
+                            "Product not found"
+                        );
+
+                    } else {
+
+                        setError("Failed to load product");
+                    }
+                }
+
+            } finally {
+
+                if (!ignore) {
+
+                    setLoadedId(id);
+                    setLoading(false);
+                }
+            }
+        }
+
+        loadProduct();
+
+        return () => {
+            ignore = true;
+        };
+
+    }, [id]);
+
+    // GET: Single Product
 
     async function getProduct(productId: string) {
-
-        setLoading(true);
-        setError("");
 
         try {
 
@@ -32,32 +90,33 @@ export default function ProductDetails() {
             );
 
             setProduct(response.data.data);
+            setError("");
 
         } catch (error) {
+
+            setProduct(null);
 
             if (
                 axios.isAxiosError(error) &&
                 error.response?.status === 404
             ) {
+
                 setError(
-                    error.response.data.message || "Product not found"
+                    error.response.data.message ||
+                    "Product not found"
                 );
-            }
-            else {
+
+            } else {
+
                 setError("Failed to load product");
             }
 
         } finally {
 
+            setLoadedId(productId);
             setLoading(false);
         }
     }
-
-    useEffect(() => {
-
-        getProduct(id);
-
-    }, [id]);
 
     // PATCH: Update Price and Stock
 
@@ -75,6 +134,9 @@ export default function ProductDetails() {
                 }
             );
 
+            setLoading(true);
+            setError("");
+
             await getProduct(id);
 
         } catch (error) {
@@ -83,15 +145,14 @@ export default function ProductDetails() {
 
                 const message = error.response?.data?.message;
 
-                if (Array.isArray(message)) {
-                    setUpdateError(message.join("\n"));
-                }
-                else {
-                    setUpdateError(message || "Update failed");
-                }
+                setUpdateError(
+                    Array.isArray(message)
+                        ? message.join("\n")
+                        : message || "Update failed"
+                );
 
-            }
-            else {
+            } else {
+
                 setUpdateError("Update failed");
             }
         }
@@ -123,123 +184,220 @@ export default function ProductDetails() {
                         : message || "Failed to change product status"
                 );
 
-            }
-            else {
+            } else {
+
                 setToggleError("Failed to change product status");
             }
         }
     }
 
-    if (loading) {
+    // Link Styling
+
+    const linkClass = `
+        bg-brand text-white
+        hover:bg-brand-dark
+        dark:bg-indigo-600 dark:hover:bg-indigo-700
+        px-4 py-3 rounded-lg
+        font-semibold transition-colors
+    `;
+
+    const backLinkClass = `
+        bg-slate-200 text-slate-800
+        hover:bg-slate-300
+        dark:bg-slate-700 dark:text-slate-100
+        dark:hover:bg-slate-600
+        px-4 py-3 rounded-lg
+        font-semibold transition-colors
+    `;
+
+    // Error Styling
+
+    const errorClass = `
+        mb-4 p-4 rounded-lg
+        border border-red-200
+        bg-red-50 text-red-700
+        dark:bg-red-950 dark:text-red-300
+        dark:border-red-800
+        whitespace-pre-line
+    `;
+
+    if (loading || loadedId !== id) {
+
         return <p>Loading product...</p>;
     }
 
     if (error || product === null) {
+
         return (
+
             <div>
 
-                <p style={{ color: "red" }}>
+                <p className={errorClass}>
                     {error || "Product not found"}
                 </p>
 
-                <Link href="/products" className={styles.details}>
-                    Back to Products
+                <Link
+                    href="/products"
+                    className={backLinkClass}
+                >
+                    ← Back to Products
                 </Link>
 
             </div>
+
         );
     }
 
     return (
+
         <div>
 
-            <h1>Product Details</h1>
+            <h1 className="
+                text-3xl font-bold mb-6
+                text-brand dark:text-indigo-300
+            ">
+                Product Details
+            </h1>
 
-            <div className={styles.card}>
+            <div className="
+                grid grid-cols-1 lg:grid-cols-2
+                gap-6 items-start
+            ">
 
-                <h2>{product.name}</h2>
+                {/* Product Details Card */}
 
-                <p>Product ID: {product.id}</p>
+                <div className="
+                    bg-white dark:bg-slate-800
+                    border border-slate-200
+                    dark:border-slate-700
+                    rounded-2xl p-6 shadow-md
+                ">
 
-                <p>Category: {product.category}</p>
+                    <h2 className="
+                        text-2xl font-bold mb-5
+                        text-brand dark:text-indigo-300
+                    ">
+                        {product.name}
+                    </h2>
 
-                <p>Price: ${product.price}</p>
+                    <div className="
+                        space-y-3
+                        text-slate-700 dark:text-slate-200
+                    ">
 
-                <p>Stock: {product.stock}</p>
+                        <p>Product ID: {product.id}</p>
 
-                <p>
-                    Description: {product.description || "No description"}
-                </p>
+                        <p>Category: {product.category}</p>
 
-                <p className={
-                    product.isActive ? styles.active : styles.inactive
-                }>
-                    Status: {product.isActive ? "Active" : "Inactive"}
-                </p>
+                        <p>Price: ${product.price}</p>
 
-                <p>Created At: {product.createdAt.slice(0, 10)}</p>
+                        <p>Stock: {product.stock}</p>
 
-                <p>Updated At: {product.updatedAt.slice(0, 10)}</p>
+                        <p>
+                            Description: {product.description || "No description"}
+                        </p>
 
-                {/* Toggle Active Button */}
+                        <p>
+                            Created At: {product.createdAt.slice(0, 10)}
+                        </p>
 
-                <button
-                    type="button"
-                    onClick={toggleActive}
-                    className={styles.details}
-                    style={{ marginRight: "12px" }}
-                >
-                    Toggle Active
-                </button>
+                        <p>
+                            Updated At: {product.updatedAt.slice(0, 10)}
+                        </p>
 
-                {/* Edit Product Link */}
+                    </div>
 
-                <Link
-                    href={"/products/" + id + "/edit"}
-                    className={styles.details}
-                    style={{ marginRight: "12px" }}
-                >
-                    Edit
-                </Link>
+                    {/* Status Badges */}
 
-                {/* Back to Products */}
+                    <div className="flex flex-wrap gap-2 mt-4">
 
-                <Link href="/products" className={styles.details}>
-                    Back to Products
-                </Link>
+                        <span className={`
+                            px-3 py-1 rounded-full
+                            text-sm font-semibold
 
-                {toggleError && (
-                    <p style={{
-                        color: "red",
-                        whiteSpace: "pre-line"
-                    }}>
-                        {toggleError}
-                    </p>
-                )}
+                            ${product.isActive
+                                ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"
+                                : "bg-gray-200 text-gray-600 dark:bg-slate-700 dark:text-slate-200"
+                            }
+                        `}>
+                            {product.isActive ? "Active" : "Inactive"}
+                        </span>
 
-            </div>
+                        {product.stock < 10 && (
 
-            {/* Update Price and Stock */}
+                            <span className="
+                                px-3 py-1 rounded-full
+                                text-sm font-semibold
+                                bg-red-100 text-red-700
+                                dark:bg-red-900 dark:text-red-300
+                            ">
+                                Low Stock
+                            </span>
 
-            <div style={{ marginTop: "24px" }}>
+                        )}
 
-                {updateError && (
-                    <p style={{
-                        color: "red",
-                        whiteSpace: "pre-line"
-                    }}>
-                        {updateError}
-                    </p>
-                )}
+                    </div>
 
-                <PriceStockForm
-                    price={product.price}
-                    stock={product.stock}
-                    onUpdate={updatePriceStock}
-                />
+                    {/* Action Buttons */}
+
+                    <div className="flex flex-wrap gap-3 mt-6">
+
+                        <Button
+                            variant="secondary"
+                            onClick={toggleActive}
+                        >
+                            Toggle Active
+                        </Button>
+
+                        <Link
+                            href={"/products/" + id + "/edit"}
+                            className={linkClass}
+                        >
+                            Edit Product
+                        </Link>
+
+                        <Link
+                            href="/products"
+                            className={backLinkClass}
+                        >
+                            Back to Products
+                        </Link>
+
+                    </div>
+
+                    {toggleError && (
+
+                        <p className={errorClass + " mt-4"}>
+                            {toggleError}
+                        </p>
+
+                    )}
+
+                </div>
+
+                {/* Update Price and Stock Form */}
+
+                <div>
+
+                    {updateError && (
+
+                        <p className={errorClass}>
+                            {updateError}
+                        </p>
+
+                    )}
+
+                    <PriceStockForm
+                        price={product.price}
+                        stock={product.stock}
+                        onUpdate={updatePriceStock}
+                    />
+
+                </div>
 
             </div>
 
         </div>
+
     );
 }

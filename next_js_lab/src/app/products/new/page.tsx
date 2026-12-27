@@ -1,19 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import axios from "axios";
 import { useRouter } from "next/navigation";
+import axios from "axios";
 import Link from "next/link";
 import ProductForm from "@/custom_components/ProductForm";
 import type { ProductFormValues } from "@/custom_components/ProductForm";
-import styles from "@/custom_components/ProductCard.module.css";
 
 type CreateProductData = {
     name: string,
-    description?: string,
     price: number,
-    stock?: number,
     category: string,
+    description?: string,
+    stock?: number,
     isActive?: boolean
 };
 
@@ -32,31 +31,32 @@ export default function AddProduct() {
         isActive: true
     };
 
+    // POST: Create Product
+
     async function addProduct(values: ProductFormValues) {
 
         setError("");
 
         const data: CreateProductData = {
+
             name: values.name.trim(),
             price: Number(values.price),
             category: values.category.trim()
+
         };
 
-        // Optional Description
-
         if (values.description.trim() !== "") {
+
             data.description = values.description.trim();
         }
 
-        // Optional Stock
-
         if (values.stock.trim() !== "") {
+
             data.stock = Number(values.stock);
         }
 
-        // Active Status
-
         if (values.isActive === false) {
+
             data.isActive = false;
         }
 
@@ -75,12 +75,12 @@ export default function AddProduct() {
 
                 const message = error.response?.data?.message;
 
-                if (Array.isArray(message)) {
-                    setError(message.join("\n"));
-                }
-                else {
-                    setError(message || "Failed to add product");
-                }
+                setError(
+                    Array.isArray(message)
+                        ? message.join("\n")
+                        : message || "Failed to add product"
+                );
+
             }
             else {
                 setError("Failed to add product");
@@ -89,17 +89,29 @@ export default function AddProduct() {
     }
 
     return (
-        <div>
 
-            <h1>Add Product</h1>
+        <div className="max-w-2xl mx-auto">
+
+            <h1 className="
+                text-3xl font-bold mb-6
+                text-brand dark:text-indigo-300
+            ">
+                Add Product
+            </h1>
 
             {error && (
-                <p style={{
-                    color: "red",
-                    whiteSpace: "pre-line"
-                }}>
+
+                <p className="
+                    mb-4 p-4 rounded-lg
+                    border border-red-200
+                    bg-red-50 text-red-700
+                    dark:bg-red-950 dark:text-red-300
+                    dark:border-red-800
+                    whitespace-pre-line
+                ">
                     {error}
                 </p>
+
             )}
 
             <ProductForm
@@ -107,10 +119,26 @@ export default function AddProduct() {
                 onSubmit={addProduct}
             />
 
-            <Link href="/products" className={styles.details}>
-                Back to Products
-            </Link>
+            <div className="mt-6">
+
+                <Link
+                    href="/products"
+                    className="
+                        inline-block px-4 py-3
+                        rounded-lg font-semibold
+                        bg-slate-200 text-slate-800
+                        hover:bg-slate-300
+                        dark:bg-slate-700 dark:text-slate-100
+                        dark:hover:bg-slate-600
+                        transition-colors
+                    "
+                >
+                    ← Back to Products
+                </Link>
+
+            </div>
 
         </div>
+
     );
 }

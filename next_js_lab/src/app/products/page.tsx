@@ -4,9 +4,9 @@ import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import Link from "next/link";
 import ProductCard from "@/custom_components/ProductCard";
+import ProductSkeleton from "@/custom_components/ProductSkeleton";
+import Button from "@/custom_components/Button";
 import type { Product } from "@/types/product";
-import styles from "@/custom_components/ProductCard.module.css";
-import modalStyles from "./DeleteConfirm.module.css";
 
 export default function Products() {
 
@@ -22,12 +22,38 @@ export default function Products() {
 
     const deleteDialog = useRef<HTMLDialogElement>(null);
 
-    // Get All Products
+    // GET: Initial Product Loading
+
+    useEffect(() => {
+
+        async function loadProducts() {
+
+            try {
+
+                const response = await axios.get(
+                    "http://localhost:4000/products"
+                );
+
+                setProducts(response.data.data);
+                setError("");
+
+            } catch {
+
+                setError("Failed to load products");
+
+            } finally {
+
+                setLoading(false);
+            }
+        }
+
+        loadProducts();
+
+    }, []);
+
+    // GET: All Products
 
     async function getProducts() {
-
-        setLoading(true);
-        setError("");
 
         try {
 
@@ -36,6 +62,7 @@ export default function Products() {
             );
 
             setProducts(response.data.data);
+            setError("");
 
         } catch {
 
@@ -47,16 +74,16 @@ export default function Products() {
         }
     }
 
-    useEffect(() => {
-        getProducts();
-    }, []);
-
-    // Search Products
+    // GET: Search Products
 
     async function searchProducts() {
 
         if (keyword.trim() === "") {
-            getProducts();
+
+            setLoading(true);
+            setError("");
+
+            await getProducts();
             return;
         }
 
@@ -91,6 +118,9 @@ export default function Products() {
     function resetSearch() {
 
         setKeyword("");
+        setLoading(true);
+        setError("");
+
         getProducts();
     }
 
@@ -128,8 +158,8 @@ export default function Products() {
                         : message || "Failed to change product status"
                 );
 
-            }
-            else {
+            } else {
+
                 setToggleError("Failed to change product status");
             }
         }
@@ -196,39 +226,65 @@ export default function Products() {
                         : message || "Failed to delete product"
                 );
 
-            }
-            else {
+            } else {
+
                 setDeleteError("Failed to delete product");
             }
         }
     }
 
+    // Link Styling
+
+    const linkClass = `
+        bg-brand text-white px-4 py-3
+        rounded-lg font-semibold
+        hover:bg-brand-dark transition-colors
+        dark:bg-indigo-600 dark:hover:bg-indigo-700
+    `;
+
+    // Error Styling
+
+    const errorClass = `
+        mb-4 p-4 rounded-lg border border-red-200
+        bg-red-50 text-red-700 whitespace-pre-line
+        dark:bg-red-950 dark:text-red-300
+        dark:border-red-800
+    `;
+
     return (
+
         <div>
 
-            <h1>All Products</h1>
+            {/* Heading and Add Product */}
 
-            {/* Add Product */}
+            <div className="
+                flex flex-wrap items-center
+                justify-between gap-4 mb-6
+            ">
 
-            <Link
-                href="/products/new"
-                className={styles.details}
-            >
-                + Add Product
-            </Link>
+                <h1 className="
+                    text-3xl font-bold
+                    text-brand dark:text-indigo-300
+                ">
+                    All Products
+                </h1>
+
+                <Link
+                    href="/products/new"
+                    className={linkClass}
+                >
+                    + Add Product
+                </Link>
+
+            </div>
 
             {/* Category Filtering */}
 
-            <div style={{
-                display: "flex",
-                gap: "12px",
-                marginBottom: "24px",
-                flexWrap: "wrap"
-            }}>
+            <div className="flex flex-wrap gap-3 mb-6">
 
                 <Link
                     href="/products"
-                    className={styles.details}
+                    className={linkClass}
                     onClick={resetSearch}
                 >
                     All Categories
@@ -236,21 +292,21 @@ export default function Products() {
 
                 <Link
                     href="/products/category/Electronics"
-                    className={styles.details}
+                    className={linkClass}
                 >
                     Electronics
                 </Link>
 
                 <Link
                     href="/products/category/Clothing"
-                    className={styles.details}
+                    className={linkClass}
                 >
                     Clothing
                 </Link>
 
                 <Link
                     href="/products/category/Home%20Appliances"
-                    className={styles.details}
+                    className={linkClass}
                 >
                     Home Appliances
                 </Link>
@@ -259,87 +315,86 @@ export default function Products() {
 
             {/* Search Products */}
 
-            <div style={{
-                display: "flex",
-                gap: "12px",
-                marginBottom: "24px",
-                flexWrap: "wrap"
-            }}>
+            <div className="flex flex-wrap gap-3 mb-6">
+
+                <label
+                    htmlFor="search"
+                    className="sr-only"
+                >
+                    Search Products
+                </label>
 
                 <input
+                    id="search"
                     type="text"
                     placeholder="Search products..."
-                    aria-label="Search products"
                     value={keyword}
                     onChange={(e) => setKeyword(e.target.value)}
-                    style={{
-                        padding: "12px",
-                        width: "300px",
-                        border: "1px solid #cbd5e1",
-                        borderRadius: "8px",
-                        backgroundColor: "white"
-                    }}
+                    className="
+                        w-full sm:w-80
+                        px-4 py-3 rounded-lg
+                        bg-white border border-slate-300
+                        text-slate-800
+
+                        dark:bg-slate-800
+                        dark:text-slate-100
+                        dark:border-slate-600
+                        dark:placeholder:text-slate-400
+
+                        focus:outline-none focus:ring-2
+                        focus:ring-brand/30 focus:border-brand
+                    "
                 />
 
-                <button
+                <Button
+                    variant="primary"
                     onClick={searchProducts}
-                    style={{
-                        backgroundColor: "#6366f1",
-                        color: "white",
-                        padding: "12px 24px",
-                        borderRadius: "8px",
-                        cursor: "pointer"
-                    }}
                 >
                     Search
-                </button>
+                </Button>
 
-                <button
+                <Button
+                    variant="secondary"
                     onClick={resetSearch}
-                    style={{
-                        backgroundColor: "#64748b",
-                        color: "white",
-                        padding: "12px 24px",
-                        borderRadius: "8px",
-                        cursor: "pointer"
-                    }}
                 >
                     Reset
-                </button>
+                </Button>
 
             </div>
 
-            {loading && <p>Loading products...</p>}
+            {/* Loading and Error Messages */}
+
+            {loading && <ProductSkeleton />}
 
             {error && (
-                <p style={{ color: "red" }}>{error}</p>
+                <p className={errorClass}>{error}</p>
             )}
 
             {toggleError && (
-                <p style={{
-                    color: "red",
-                    whiteSpace: "pre-line"
-                }}>
-                    {toggleError}
-                </p>
+                <p className={errorClass}>{toggleError}</p>
             )}
 
             {deleteError && (
-                <p style={{
-                    color: "red",
-                    whiteSpace: "pre-line"
-                }}>
-                    {deleteError}
-                </p>
+                <p className={errorClass}>{deleteError}</p>
             )}
 
             {!loading && !error && products.length === 0 && (
-                <p>No products found</p>
+
+                <p className="text-slate-600 dark:text-slate-300">
+                    No products found
+                </p>
+
             )}
+
+            {/* Responsive Product Grid */}
 
             {!loading && !error && (
 
-                <div className={styles.grid}>
+                <div className="
+                    grid grid-cols-1
+                    md:grid-cols-2 lg:grid-cols-3
+                    gap-6
+                ">
 
                     {products.map((product) => (
 
@@ -360,60 +415,87 @@ export default function Products() {
 
             <dialog
                 ref={deleteDialog}
-                className={modalStyles.deleteDialog}
                 aria-labelledby="delete-title"
                 aria-describedby="delete-description"
                 onClose={() => setSelectedProduct(null)}
+                className="
+                    fixed inset-0 m-auto
+                    w-11/12 max-w-md p-8
+                    rounded-3xl text-center
+                    bg-white dark:bg-slate-800
+                    shadow-2xl
+                    backdrop:bg-slate-900/60
+                    backdrop:backdrop-blur-sm
+                "
             >
 
-                <div className={modalStyles.deleteIcon}>
+                <div className="
+                    flex items-center justify-center
+                    w-20 h-20 mx-auto mb-5
+                    bg-red-100 text-red-600
+                    dark:bg-red-900 dark:text-red-300
+                    rounded-full text-4xl
+                ">
                     🗑
                 </div>
 
                 <h2
                     id="delete-title"
-                    className={modalStyles.title}
+                    className="
+                        text-2xl font-bold mb-3
+                        text-slate-800 dark:text-white
+                    "
                 >
                     Delete Product?
                 </h2>
 
                 <p
                     id="delete-description"
-                    className={modalStyles.description}
+                    className="
+                        text-slate-500 dark:text-slate-300
+                        mb-2
+                    "
                 >
                     Are you sure you want to delete
                 </p>
 
-                <h3 className={modalStyles.productName}>
+                <h3 className="
+                    text-lg font-bold mb-4
+                    text-slate-800 dark:text-white
+                ">
                     {selectedProduct?.name}?
                 </h3>
 
-                <p className={modalStyles.warning}>
+                <p className="
+                    text-sm mb-6
+                    text-red-600 dark:text-red-400
+                ">
                     This action cannot be undone.
                 </p>
 
-                <div className={modalStyles.actions}>
+                <div className="flex flex-wrap gap-3">
 
-                    <button
-                        type="button"
-                        className={modalStyles.cancelButton}
+                    <Button
+                        variant="secondary"
+                        className="flex-1"
                         onClick={closeDeleteModal}
                     >
                         Cancel
-                    </button>
+                    </Button>
 
-                    <button
-                        type="button"
-                        className={modalStyles.deleteButton}
+                    <Button
+                        variant="danger"
+                        className="flex-1"
                         onClick={deleteProduct}
                     >
                         Delete Product
-                    </button>
+                    </Button>
 
                 </div>
 
             </dialog>
 
         </div>
+
     );
 }

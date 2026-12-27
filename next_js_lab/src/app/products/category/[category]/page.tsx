@@ -5,16 +5,18 @@ import { useParams } from "next/navigation";
 import axios from "axios";
 import Link from "next/link";
 import ProductCard from "@/custom_components/ProductCard";
+import ProductSkeleton from "@/custom_components/ProductSkeleton";
 import type { Product } from "@/types/product";
-import styles from "@/custom_components/ProductCard.module.css";
 
 export default function CategoryProducts() {
 
-    const { cat } = useParams<{ cat: string }>();
+    const { category } = useParams<{ category: string }>();
 
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>("");
+
+    // Get Products by Category
 
     useEffect(() => {
 
@@ -26,8 +28,8 @@ export default function CategoryProducts() {
             try {
 
                 const response = await axios.get(
-                    "http://localhost:4000/products/category/"
-                    + encodeURIComponent(cat)
+                    "http://localhost:4000/products/category/" +
+                    encodeURIComponent(category)
                 );
 
                 setProducts(response.data.data);
@@ -44,24 +46,71 @@ export default function CategoryProducts() {
 
         getCategoryProducts();
 
-    }, [cat]);
+    }, [category]);
 
     return (
+
         <div>
 
-            <h1>Category: {cat}</h1>
+            <div className="
+                flex flex-wrap items-center
+                justify-between gap-4 mb-6
+            ">
 
-            {loading && <p>Loading products...</p>}
+                <h1 className="
+                    text-3xl font-bold
+                    text-brand dark:text-indigo-300
+                ">
+                    {category} Products
+                </h1>
 
-            {error && <p style={{ color: "red" }}>{error}</p>}
+                <Link
+                    href="/products"
+                    className="
+                        bg-slate-200 text-slate-800
+                        hover:bg-slate-300
+                        dark:bg-slate-700 dark:text-slate-100
+                        dark:hover:bg-slate-600
+                        px-4 py-3 rounded-lg
+                        font-semibold transition-colors
+                    "
+                >
+                    ← All Products
+                </Link>
+
+            </div>
+
+            {loading && <ProductSkeleton />}
+
+            {error && (
+
+                <p className="
+                    p-4 mb-4 rounded-lg
+                    bg-red-50 text-red-700
+                    border border-red-200
+                    dark:bg-red-950 dark:text-red-300
+                    dark:border-red-800
+                ">
+                    {error}
+                </p>
+
+            )}
 
             {!loading && !error && products.length === 0 && (
-                <p>No products found in this category</p>
+
+                <p className="text-slate-600 dark:text-slate-300">
+                    No products found in this category
+                </p>
+
             )}
 
             {!loading && !error && (
 
-                <div className={styles.grid}>
+                <div className="
+                    grid grid-cols-1
+                    md:grid-cols-2 lg:grid-cols-3
+                    gap-6
+                ">
 
                     {products.map((product) => (
 
@@ -76,10 +125,7 @@ export default function CategoryProducts() {
 
             )}
 
-            <Link href="/products" className={styles.details}>
-                Back to Products
-            </Link>
-
         </div>
+
     );
 }

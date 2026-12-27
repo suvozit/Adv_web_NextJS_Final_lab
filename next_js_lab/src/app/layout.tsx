@@ -13,18 +13,30 @@ export default function RootLayout({
 }: { children: ReactNode }) {
 
     return (
-        <html lang="en">
 
-            <body>
+        <html lang="en" suppressHydrationWarning>
+
+            <body className="
+                min-h-screen
+                bg-indigo-50 text-slate-800
+                dark:bg-slate-900 dark:text-slate-100
+            ">
 
                 <Navbar />
 
-                <main className="page-container">
+                <main className="
+                    max-w-6xl mx-auto w-full
+                    px-4 sm:px-6 lg:px-8
+                    py-6 sm:py-8
+                ">
+
                     {children}
+
                 </main>
 
             </body>
 
         </html>
+
     );
 }
