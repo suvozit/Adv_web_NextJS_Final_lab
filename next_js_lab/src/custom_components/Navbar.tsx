@@ -16,7 +16,8 @@ export default function Navbar() {
         { name: "Home", href: "/" },
         { name: "Products", href: "/products" },
         { name: "About", href: "/about" },
-        { name: "Help", href: "/help" }
+        { name: "Help", href: "/help" },
+        { name: "Rendering", href: "/rendering" }
     ];
 
     return (
@@ -84,8 +85,6 @@ export default function Navbar() {
                         );
 
                     })}
-
-                    {/* Theme Toggle */}
 
                     <ThemeToggle />
 
